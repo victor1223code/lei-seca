@@ -1,0 +1,73 @@
+name: Atualizar e publicar
+
+on:
+  schedule:
+    - cron: "17 9 * * *"        # todo dia, 6h17 em João Pessoa (o GitHub usa UTC)
+  push:
+    branches: [main]            # publica quando você altera o projeto
+  workflow_dispatch:            # botão "Run workflow", para atualizar na hora
+    inputs:
+      aceitar:
+        description: "Lei retida que você revisou e aceita (ex.: cc). Deixe vazio no uso normal."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Preparar
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r requirements.txt
+
+      - name: Testar o extrator
+        run: .venv/bin/python testes.py
+
+      - name: Consultar o Planalto
+        id: consulta
+        if: github.event_name != 'push'
+        continue-on-error: true     # publica o que passou; a falha é acusada no último passo
+        env:
+          ACEITAR: ${{ inputs.aceitar }}
+        run: .venv/bin/python atualizar.py --aceitar "$ACEITAR"
+
+      - name: Registrar no histórico
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fonte site/dados
+          git diff --cached --quiet && exit 0
+          git commit -m "Consulta ao Planalto em $(TZ=America/Fortaleza date '+%d/%m/%Y %H:%M')"
+          git pull --rebase --quiet
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Publicar
+        id: publicar
+        uses: actions/deploy-pages@v4
+
+      - name: Acusar lei não atualizada
+        if: steps.consulta.outcome == 'failure'
+        run: |
+          echo "::error::Ao menos uma lei não foi atualizada. Veja o passo 'Consultar o Planalto'. O site mantém a versão anterior."
+          exit 1

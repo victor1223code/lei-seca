@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lei Seca</title>
+<meta name="claude:search" content="Vade mecum digital com 117 normas federais brasileiras em texto compilado, extraído do Planalto: Constituição, códigos, estatutos e leis especiais, divididos por ramo do Direito em um menu lateral recolhível. Vai direto a um artigo, busca palavras e monta listas de artigos para imprimir ou salvar em PDF. Fundo branco, com abas coloridas na lateral.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Constituição, códigos, estatutos e leis especiais em um só lugar, por ramo do Direito, com o texto compilado do Planalto.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%238c1d40'/><text x='16' y='24' font-family='Georgia,serif' font-size='24' font-weight='700' fill='white' text-anchor='middle'>§</text></svg>">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#texto">Pular para o texto</a>
+
+<nav id="abas" aria-label="Leis fixadas"></nav>
+
+<aside id="sumario" aria-label="Menu de leis e sumário">
+  <div class="sum-topo">
+    <div class="vistas" role="tablist">
+      <button id="v-leis" type="button" role="tab" aria-controls="menu-leis">Leis</button>
+      <button id="v-sum" type="button" role="tab" aria-controls="menu-sum">Sumário</button>
+    </div>
+    <button id="sum-fechar-gaveta" type="button" class="so-estreito">Fechar</button>
+  </div>
+  <div id="menu-leis" role="tabpanel" aria-labelledby="v-leis">
+    <label class="oculto" for="filtro">Filtrar leis pelo nome ou número</label>
+    <input id="filtro" type="search" placeholder="Filtrar leis: nome ou número" autocomplete="off" spellcheck="false">
+    <div id="ramos"></div>
+  </div>
+  <div id="menu-sum" role="tabpanel" aria-labelledby="v-sum" hidden>
+    <div class="sum-lei"><p id="sum-nome"></p><button id="sum-abrir" type="button">Abrir tudo</button></div>
+    <div id="arvore"></div>
+  </div>
+</aside>
+
+<div id="palco">
+  <header id="barra">
+    <button id="bt-sumario" type="button" class="so-estreito" aria-controls="sumario" aria-expanded="false">Menu</button>
+    <form id="ir" role="search" autocomplete="off">
+      <label class="oculto" for="campo">Ir ao artigo ou buscar palavras</label>
+      <input id="campo" type="search" placeholder="Artigo, lei ou palavra: cdc 6 VIII, 421, boa-fé" enterkeyhint="go" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="resultados">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <button id="bt-imprimir" type="button">Imprimir <span id="qtd" hidden></span></button>
+    <button id="bt-mudancas" type="button">Mudanças</button>
+    <button id="bt-ajustes" type="button" aria-controls="ajustes" aria-expanded="false">Leitura</button>
+    <div id="resultados" hidden></div>
+    <div id="ajustes" hidden>
+      <div class="linha"><span id="r-tam">Tamanho da letra</span>
+        <span class="par"><button type="button" id="menor" aria-label="Diminuir a letra">A−</button><button type="button" id="maior" aria-label="Aumentar a letra">A+</button></span></div>
+      <label class="linha"><span>Mostrar notas de redação<small>Notas de vigência, “Vide” e ADI aparecem sempre.</small></span><input type="checkbox" id="op-notas" checked></label>
+      <label class="linha"><span>Mostrar redações superadas<small>Dispositivos inteiramente riscados na página oficial. Palavras riscadas dentro de texto vigente aparecem sempre.</small></span><input type="checkbox" id="op-antigas"></label>
+      <div class="linha"><label for="op-tema">Aparência</label>
+        <select id="op-tema"><option value="">Do sistema</option><option value="light">Clara</option><option value="dark">Escura</option></select></div>
+    </div>
+    <p id="onde" aria-live="off"></p>
+  </header>
+  <div id="avisos" role="status"></div>
+  <main id="texto" tabindex="-1"><p class="espera">Carregando o texto da lei…</p></main>
+</div>
+
+<dialog id="painel" aria-labelledby="painel-t">
+  <form method="dialog"><h2 id="painel-t">Imprimir ou salvar em PDF</h2><button aria-label="Fechar">Fechar</button></form>
+  <form id="add">
+    <label for="faixa">Artigos a incluir</label>
+    <div class="junto"><select id="faixa-lei" aria-label="Lei"></select><input id="faixa" type="text" placeholder="5, 7-12, 121-A" autocomplete="off"><button>Incluir</button></div>
+    <p id="faixa-erro" role="alert"></p>
+  </form>
+  <label for="faixa-tit">Título, capítulo, seção ou anexo</label>
+  <div class="junto"><select id="faixa-tit"></select><button type="button" id="add-tit">Incluir</button></div>
+  <ul id="lista"></ul>
+  <fieldset><legend>Na folha</legend>
+    <label><input type="checkbox" id="imp-notas" checked> Notas de redação (Redação dada, Incluído)</label>
+    <label><input type="checkbox" id="imp-colunas"> Duas colunas</label>
+    <label>Letra <select id="imp-tam"><option value="9">9 pt</option><option value="10.5" selected>10,5 pt</option><option value="12">12 pt</option><option value="14">14 pt</option></select></label>
+  </fieldset>
+  <div class="acoes"><button type="button" id="limpar">Esvaziar lista</button><button type="button" id="gerar" class="forte">Imprimir ou salvar em PDF</button></div>
+  <p id="dica" class="miudo">Na janela de impressão, escolha “Salvar como PDF” no lugar da impressora.</p>
+</dialog>
+
+<div id="aviso-curto" role="status"></div>
+<div id="folha" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
