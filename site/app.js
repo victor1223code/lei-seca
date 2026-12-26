@@ -105,15 +105,19 @@ function hCab(c, d, tela) {
   // o cabeçalho pode trazer rótulo e nome na mesma linha; o texto exibido é sempre o da fonte
   return `<${tag} class="cab n${c.nivel}"${tela ? ` id="${d.id}-${c.id}"` : ""}><span class="rot">${b.h}</span>${r.map(x => `<span class="nom">${x.h}</span>`).join("")}${tela ? `<button class="mais" type="button" data-mais="${c.id}">Imprimir esta parte</button>` : ""}</${tag}>`;
 }
-const hArt = (a, d, tela) => `<article${tela ? ` id="${d.id}-${a.id}" data-i="${a.i}"` : ""}${a.rev ? ' class="rev"' : ""}>${tela ? `<div class="fer"><button class="mais" type="button" data-copia="${a.i}">Copiar</button><button class="mais" type="button" data-elo="${a.i}">Copiar link</button><button class="mais" type="button" data-junta="${a.i}">Imprimir</button></div>` : ""}${corpo(a.bs, d, tela)}</article>`;
+const icone = d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${d}</svg>`, fb = t => `<button type="button" title="${t}" aria-label="${t}" `;
+const FER = [fb("Copiar o artigo"), icone('<path d="M9 8.5h10.5V20H9zM5 15.5H4.500V4H15v1.500"/>') + "</button>" + fb("Copiar o link do artigo"), icone('<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>') + "</button>" + fb("Incluir na lista de impressão"), icone('<path d="M7 9V4h10v5M7 17H4.500V9h15v8H17M7 14h10v6H7z"/>') + "</button>"];
+const hArt = (a, d, tela) => `<article${tela ? ` id="${d.id}-${a.id}" data-i="${a.i}"` : ""}${a.rev ? ' class="rev"' : ""}>${tela ? `<div class="fer">${FER[0]}data-copia="${a.i}">${FER[1]}data-elo="${a.i}">${FER[2]}data-junta="${a.i}">${FER[3]}</div>` : ""}${corpo(a.bs, d, tela)}</article>`;
 const dia = iso => iso ? new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza" }) : "data não informada";
 const hora = iso => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Fortaleza" });
 
 function desenhar(d) {
   const s = SIT.leis[d.id] || {}, m = [];
   const c = CAT[d.id], ramo = RAMOS.find(r => r.id === c.ramo);
-  m.push(`<header><p class="ramo">${esc(ramo.nome)}${c.grupo ? " / " + esc(c.grupo) : ""}</p><h1>${esc(d.nome)}</h1><p class="dados">${esc(d.titulo)}<br>Texto compilado do Planalto, página oficial modificada em ${dia(s.modificado)}. ${s.verificado ? `Conferido em ${dia(s.verificado)}, às ${hora(s.verificado)}.` : ""} <a href="${esc(d.url)}" target="_blank" rel="noopener">Ver a página oficial</a></p>
-  ${d.riscados ? `<p class="dados risc"><span class="se-ocultas">A página oficial mantém ${d.riscados} trechos inteiramente riscados (redações superadas), recolhidos aqui.</span><span class="se-visiveis">Os trechos inteiramente riscados são redações superadas.</span> <button type="button" class="mais" data-antigas>${document.body.classList.contains("antigas") ? "Ocultar" : "Mostrar"}</button></p>` : ""}
+  m.push(`<header><p class="ramo"><i class="marcador"></i>${esc(ramo.nome)}${c.grupo ? ", " + esc(c.grupo.toLowerCase()) : ""}</p><h1>${esc(d.nome)}</h1>
+  <dl class="ficha"><div><dt>Norma</dt><dd>${esc(d.titulo)}</dd></div><div><dt>Página oficial modificada em</dt><dd>${dia(s.modificado)}</dd></div>${s.verificado ? `<div><dt>Conferida com o Planalto em</dt><dd>${dia(s.verificado)}, às ${hora(s.verificado)}</dd></div>` : ""}</dl>
+  <a class="bt" href="${esc(d.url)}" target="_blank" rel="noopener">Ver no Planalto</a>
+  ${d.riscados ? `<p class="dados risc"><span><span class="se-ocultas">A página oficial mantém ${d.riscados} trechos inteiramente riscados (redações superadas), recolhidos aqui.</span><span class="se-visiveis">Os trechos inteiramente riscados são redações superadas.</span></span><button type="button" data-antigas>${document.body.classList.contains("antigas") ? "Ocultar riscados" : "Mostrar riscados"}</button></p>` : ""}
   <details class="oficial"><summary>Cabeçalho e remissões do texto oficial</summary>${corpo(d.pre, d)}</details></header>`);
   for (const g of d.grupos) m.push(g.g === "cab" ? hCab(g, d, true) : g.g === "art" ? hArt(g, d, true) : g.g === "fim" ? `<div class="fim">${corpo(g.bs, d)}</div>` : `<div class="solto">${corpo(g.bs, d)}</div>`);
   if (d.fim.length) m.push(`<div class="fim">${corpo(d.fim, d)}</div>`);
@@ -137,7 +141,7 @@ $("#sum-abrir").onclick = e => { const sim = e.target.textContent === "Abrir tud
 let quadro = 0, ultimoCab = null, arts = [];
 function observar() { const d = L[atual]; arts = [...document.querySelectorAll("#texto article, #texto .cab")].filter(x => x.tagName === "ARTICLE" || d.porId[x.id.slice(d.id.length + 1)]?.ate < d.porId[x.id.slice(d.id.length + 1)]?.de); situar() }
 function situar() {
-  quadro = 0; if (!atual || vista === "mudancas") { $("#onde").textContent = ""; return }
+  quadro = 0; if (!L[vista]) { $("#onde").textContent = ""; return }
   const d = L[atual], y = $("#barra").getBoundingClientRect().bottom + 60;
   let a = 0, b = arts.length - 1;                    // busca binária: primeiro artigo ainda visível
   while (a < b) { const m = (a + b) >> 1; arts[m].getBoundingClientRect().bottom < y ? a = m + 1 : b = m }
@@ -163,9 +167,11 @@ async function rota() {
   const h = decodeURIComponent(location.hash.slice(1)), id = h.split("-")[0], ult = guarda.ler("lei");
   if (h === "texto") return;
   if (h === "mudancas") return mudancas();
-  const alvo = ORDEM.includes(id) ? id : ORDEM.includes(ult) ? ult : "cc";
+  if (!h || h === "inicio") return inicio();
+  document.body.classList.remove("no-inicio"); dizMenu();
+  const alvo = ORDEM.includes(id) ? id : ORDEM.includes(ult) ? ult : "cc"; guarda.por("hash", h);
   let d; if (!L[alvo]) $("#onde").textContent = "Carregando " + CAT[alvo].nome + "…"; try { d = await lei(alvo) } catch (e) { $("#texto").innerHTML = `<p>Não foi possível carregar esta lei. Verifique a conexão e recarregue a página.</p>`; return }
-  if (vista !== d.id) { atual = vista = d.id; document.body.dataset.ramo = CAT[d.id].ramo; abas(); desenhar(d); menuLeis(); if (h) vistaMenu("sum"); avisos(); scrollTo(0, 0); guarda.por("lei", d.id); encheTitulos() }
+  if (vista !== d.id) { atual = vista = d.id; document.body.dataset.ramo = CAT[d.id].ramo; abas(); desenhar(d); menuLeis(); vistaMenu("sum"); avisos(); scrollTo(0, 0); guarda.por("lei", d.id); encheTitulos() }
   document.title = d.nome + " | Lei Seca";
   document.querySelectorAll(".alvo").forEach(x => x.classList.remove("alvo"));
   const resto = h.slice(id.length + 1); if (!resto) { if (h) scrollTo(0, 0); marcar(); return }
@@ -176,7 +182,8 @@ async function rota() {
   ate(el); marcar();
 }
 function ate(el) {                    // as alturas fora da tela são estimadas; corrige até estabilizar
-  let k = 0; const vai = () => { el.scrollIntoView({ block: "start" }); if (++k < 5) requestAnimationFrame(vai); else situar() }; vai();
+  let k = 0, fim = 0, fontes = document.fonts?.status === "loaded"; const y = () => Math.round(scrollY);
+  const vai = () => { if (!el.isConnected) return; el.scrollIntoView({ block: "start" }); fim = y(); if (++k < 6) requestAnimationFrame(vai); else { situar(); if (!fontes) { fontes = true; document.fonts.ready.then(() => { if (el.isConnected && Math.abs(y() - fim) < 60) { k = 0; vai() } }) } } }; vai();
 }
 addEventListener("hashchange", rota);
 const ir = h => { if (location.hash === "#" + h) rota(); else location.hash = h };
@@ -184,11 +191,21 @@ const ir = h => { if (location.hash === "#" + h) rota(); else location.hash = h 
 const PADRAO = ["cf", "cc", "cpc", "cdc", "cp", "cpp", "ctn", "clt"];
 let fixas = PADRAO;
 const lerFixas = () => { try { const f = JSON.parse(guarda.ler("fixas")); if (Array.isArray(f)) fixas = f.filter(i => CAT[i]).slice(0, 9) } catch { } };
-const curta = l => l.sigla.length <= 5 ? l.sigla : l.numero ? (+l.numero).toLocaleString("pt-BR") : l.sigla.slice(0, 5);
+const curta = l => l.sigla.length <= 9 ? l.sigla : l.numero ? (+l.numero).toLocaleString("pt-BR") : l.sigla.slice(0, 9);
 function abas() {
   const ids = fixas.includes(vista) || !CAT[vista] ? fixas : [...fixas, vista];     // a lei aberta sempre tem aba
-  $("#abas").innerHTML = ids.map(i => `<a href="#${i}" ${cor(i)} title="${esc(CAT[i].nome)}" aria-label="${esc(CAT[i].nome)}" class="${curta(CAT[i]).length > 4 ? "longa" : ""}${fixas.includes(i) ? "" : " solta"}"${vista === i ? ' aria-current="page"' : ""}>${esc(curta(CAT[i]))}</a>`).join("");
-  const a = $("#abas [aria-current]"), n = $("#abas"); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.clientWidth / 2 + a.offsetWidth / 2;
+  const h = ids.map(i => `<a href="#${i}" ${cor(i)} title="${esc(CAT[i].nome)}"${vista === i ? ' aria-current="page"' : ""}><i></i>${esc(curta(CAT[i]))}</a>`).join("");
+  for (const n of document.querySelectorAll(".abas")) { n.innerHTML = h; const a = n.querySelector("[aria-current]"); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - n.clientWidth / 2 + a.offsetWidth / 2 }
+}
+/* ---------- página inicial: todas as leis, por ramo ---------- */
+function inicio() {
+  vista = "inicio"; document.body.classList.add("no-inicio"); dizMenu(); document.title = "Lei Seca: legislação federal com o texto do Planalto"; abas(); menuLeis(); vistaMenu("leis");
+  const v = Object.values(SIT.leis).map(x => x.verificado).filter(Boolean).sort(), uh = guarda.ler("hash") || "", ui = CAT[uh.split("-")[0]], na = uh.match(/^[a-z0-9]+-(art|adct)-(\d+(?:-[a-z](?![a-z]))?)/);
+  $("#texto").className = "ini"; $("#texto").innerHTML = `<h1>Legislação federal com o texto do Planalto</h1>
+  <p class="guia">São ${ORDEM.length} leis em ${RAMOS.length} ramos. Digite no alto o que procura, como “cdc 6 VIII” ou “boa-fé”, ou escolha uma lei abaixo.${v.length ? ` Última conferência: ${dia(v[0])}, às ${hora(v[0])}.` : ""}</p>
+  <div class="acoes-ini">${ui ? `<a class="bt forte" href="#${esc(uh)}">Continuar em ${esc(ui.sigla)}${na ? `, ${na[1] === "adct" ? "ADCT, " : ""}art. ${rotArt(na[2].toUpperCase())}` : ""}</a>` : ""}<a class="bt" href="#mudancas">Ver o que mudou em ${new Date().getFullYear()}</a></div>
+  <div class="indice">${RAMOS.map(r => `<section data-ramo="${r.id}"><h2><i class="marcador"></i>${esc(r.nome)}</h2><ul>${ORDEM.map(i => CAT[i]).filter(l => l.ramo === r.id).map(l => `<li><a href="#${l.id}"><span>${esc(l.nome)}</span><small>${esc(l.id === "cf" ? "1988" : (l.titulo.startsWith("Lei C") ? "LC " : l.titulo.startsWith("Decreto-") ? "DL " : l.titulo.startsWith("Decreto") ? "Dec. " : "") + (+l.numero).toLocaleString("pt-BR") + "/" + l.titulo.slice(-4))}</small></a></li>`).join("")}</ul></section>`).join("")}</div>`;
+  $("#avisos").innerHTML = ""; situar(); scrollTo(0, 0);
 }
 const norma = l => l.id === "cf" ? "1988" : l.titulo.replace(/, de .*?(\d{4})$/, "/$1");
 let abertos = new Set();
@@ -294,7 +311,7 @@ async function buscar() {
   } else {
     const ts = termos(q); if (!ts.length) return fecharBusca();
     const nomes = Object.values(CAT).filter(l => e ? l.id === e.lei : ts.every(t => l.chave.includes(t))).slice(0, 4).map(l => item(l.id, l.id, `Abrir ${l.nome}`, esc(norma(l)))).join("");
-    const ramo = CAT[atual]?.ramo, ids = escopo === "esta" && L[atual] ? [atual] : escopo === "ramo" ? ORDEM.filter(i => CAT[i].ramo === ramo) : ORDEM, falta = ids.filter(i => !L[i]);
+    const ramo = CAT[atual]?.ramo, semLei = escopo === "esta" && !L[atual], ids = semLei ? [] : escopo === "esta" ? [atual] : escopo === "ramo" ? ORDEM.filter(i => CAT[i].ramo === ramo) : ORDEM, falta = ids.filter(i => !L[i]);
     if (falta.length) {
       R.innerHTML = `<p id="prog">Carregando ${falta.length} ${falta.length > 1 ? "leis" : "lei"}…</p>`; mostraBusca(); let k = 0; const fila = [...falta];
       await Promise.all(Array.from({ length: 6 }, async () => { while (fila.length) { await lei(fila.shift()).catch(() => 0); if (n === pedido && $("#prog")) $("#prog").textContent = `Carregando as leis: ${++k} de ${falta.length}` } }));
@@ -303,7 +320,8 @@ async function buscar() {
     let total = 0, nl = 0; const it = [];
     for (const i of ids) { const d = L[i]; if (!d) continue; let aqui = 0; limpo(d).forEach(([t, f], k) => { if (ts.every(x => f.includes(x))) { total++; aqui = 1; if (it.length < 100) it.push(item(i, i + "-" + d.arts[k].id, `${d.sigla}, ${nomeArt(d.arts[k])}${d.arts[k].rub ? " (" + d.arts[k].rub + ")" : ""}`, trecho(t, ts))) } }); nl += aqui }
     const bt = (v, t) => `<button type="button" data-esc="${v}" aria-pressed="${escopo === v}">${esc(t)}</button>`;
-    html = nomes + `<div class="topo"><span>${total ? total + (total > 1 ? " artigos" : " artigo") + (ids.length > 1 ? ` em ${nl} ${nl > 1 ? "leis" : "lei"}` : "") + (total > 100 ? ", 100 primeiros" : "") : "Nenhum artigo contém essas palavras"}</span>${bt("esta", "Só " + (CAT[atual]?.sigla || "esta lei"))}${bt("ramo", RAMOS.find(r => r.id === ramo)?.nome || "Este ramo")}${bt("todas", "Todas as leis")}</div>${it.join("") || `<p>Tente menos palavras, ou amplie a busca. Aspas buscam a expressão exata.</p>`}`;
+    if (semLei) html = `${nomes}<div class="topo"><span>Procurar “${esc(q)}” dentro das leis</span>${bt("todas", "Todas as leis")}</div>`;
+    else html = nomes + `<div class="topo"><span>${total ? total + (total > 1 ? " artigos" : " artigo") + (ids.length > 1 ? ` em ${nl} ${nl > 1 ? "leis" : "lei"}` : "") + (total > 100 ? ", 100 primeiros" : "") : "Nenhum artigo contém essas palavras"}</span>${bt("esta", "Só " + (CAT[atual]?.sigla || "esta lei"))}${bt("ramo", RAMOS.find(r => r.id === ramo)?.nome || "Este ramo")}${bt("todas", "Todas as leis")}</div>${it.join("") || `<p>Tente menos palavras, ou amplie a busca. Aspas buscam a expressão exata.</p>`}`;
   }
   R.innerHTML = html; mostraBusca(); R.scrollTop = 0;
 }
@@ -320,7 +338,7 @@ const mostraBusca = () => { $("#resultados").hidden = false; $("#campo").setAttr
 const fecharBusca = () => { pedido++; $("#resultados").hidden = true; $("#campo").setAttribute("aria-expanded", "false") };
 let espera; $("#campo").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(buscar, 130) });
 $("#campo").addEventListener("focus", () => { if ($("#campo").value.trim()) buscar() });
-$("#ir").addEventListener("submit", async e => { e.preventDefault(); clearTimeout(espera); if (sel < 0) await buscar(); const a = [...document.querySelectorAll("#resultados a")][Math.max(0, sel)]; if (a) escolher(a) });
+$("#ir").addEventListener("submit", async e => { e.preventDefault(); clearTimeout(espera); if (sel < 0) await buscar(); const a = [...document.querySelectorAll("#resultados a")][Math.max(0, sel)]; if (a) escolher(a); else if (!L[atual] && $("#campo").value.trim()) { escopo = "todas"; buscar() } });
 $("#campo").addEventListener("keydown", e => {
   const as = [...document.querySelectorAll("#resultados a")];
   if ((e.key === "ArrowDown" || e.key === "ArrowUp") && as.length) { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + as.length) % as.length; as.forEach((a, i) => a.classList.toggle("sel", i === sel)); as[sel].scrollIntoView({ block: "nearest" }) }
@@ -328,10 +346,11 @@ $("#campo").addEventListener("keydown", e => {
 });
 function escolher(a) { const q = $("#campo").value.trim(); destaque = entender(q) ? "" : q; fecharBusca(); $("#campo").blur(); if (entender(q)) $("#campo").value = ""; ir(a.getAttribute("href").slice(1)) }
 $("#resultados").addEventListener("click", e => { const b = e.target.closest("[data-esc]"); if (b) { escopo = b.dataset.esc; return buscar() } const a = e.target.closest("a"); if (a) { e.preventDefault(); escolher(a) } });
-document.addEventListener("pointerdown", e => { if (!e.target.closest("#resultados,#ir")) fecharBusca(); if (!e.target.closest("#ajustes,#bt-ajustes")) ajustes(false) });
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#ir")) fecharBusca(); if (!e.target.closest("#ajustes,#bt-ajustes")) ajustes(false) });
 document.addEventListener("keydown", e => {
   if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$("#painel").open) { e.preventDefault(); $("#campo").focus(); $("#campo").select() }
   if (e.key === "Escape") { gaveta(false); ajustes(false) }
+  if (/^m$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$("#painel").open) alternarMenu();
 });
 
 /* ---------- copiar, link, incluir na impressão ---------- */
@@ -364,11 +383,11 @@ function mostrarLista() {
 }
 $("#lista").onclick = e => { const b = e.target.closest("[data-tira]"); if (b) { lista.splice(+b.dataset.tira, 1); mostrarLista() } };
 $("#limpar").onclick = () => { lista = []; mostrarLista() };
-function abrirPainel() { $("#faixa-lei").value = atual; encheTitulos(); mostrarLista(); $("#faixa-erro").textContent = ""; if (!$("#painel").open) $("#painel").showModal() }
+function abrirPainel() { $("#faixa-lei").value = atual || "cc"; encheTitulos(); mostrarLista(); $("#faixa-erro").textContent = ""; if (!$("#painel").open) $("#painel").showModal() }
 $("#bt-imprimir").onclick = abrirPainel;
 const montarSeletor = () => $("#faixa-lei").innerHTML = RAMOS.map(r => `<optgroup label="${esc(r.nome)}">${ORDEM.filter(i => CAT[i].ramo === r.id).map(i => `<option value="${i}">${esc(CAT[i].sigla)}</option>${i === "cf" ? `<option value="adct">ADCT</option>` : ""}`).join("")}</optgroup>`).join("");
 async function encheTitulos() {
-  const v = $("#faixa-lei").value || atual, d = await lei(v === "adct" ? "cf" : v); if (!d) return;
+  const v = $("#faixa-lei").value || atual || "cc", d = await lei(v === "adct" ? "cf" : v); if (!d) return;
   $("#faixa-tit").innerHTML = `<option value="">${esc(d.nome)}: texto inteiro</option>` + d.cabs.filter(c => c.ate >= c.de || c.nivel === 1).map(c => { let k = 0; for (let x = c.pai; x; x = x.pai) k++; return `<option value="${c.id}">${"\u2003".repeat(k)}${esc(corta((c.rot || "") + (c.rot && c.nome ? ": " : "") + c.nome, 80))}${faixaCab(d, c) ? ` (${faixaCab(d, c)})` : ""}</option>` }).join("");
 }
 $("#faixa-lei").onchange = encheTitulos;
@@ -416,15 +435,15 @@ addEventListener("beforeprint", () => { if (!$("#folha").innerHTML) $("#folha").
 /* ---------- mudanças ---------- */
 const so = (x, y) => { const t = new Set(y.split("\n")); return x.split("\n").filter(l => !t.has(l)).join("\n") };   // só os dispositivos que diferem
 function mudancas(ano) {
-  vista = "mudancas"; if (!atual) { atual = "cc" } abas(); menuLeis(); vistaMenu("leis"); document.title = "Mudanças | Lei Seca"; ano ||= new Date().getFullYear();
+  vista = "mudancas"; document.body.classList.remove("no-inicio"); dizMenu(); if (!atual) { atual = "cc" } abas(); menuLeis(); vistaMenu("leis"); document.title = "Mudanças | Lei Seca"; ano ||= new Date().getFullYear();
   const anos = Array.from({ length: 6 }, (_, k) => new Date().getFullYear() - k), T = { "incluído": "incluído", alterado: "texto alterado", nota: "só a nota mudou", suprimido: "saiu da página oficial" };
   const nomeId = i => (i.startsWith("adct") ? "ADCT, " : "") + "art. " + rotArt(i.replace(/^(art|adct)-/, "").toUpperCase());
   const com = ORDEM.map(i => CAT[i]).filter(l => l.anos?.[ano]?.length);
-  $("#texto").className = "mud"; $("#texto").innerHTML = `<header><h1>Mudanças</h1><p class="dados">O que foi alterado nas ${ORDEM.length} leis do site.</p></header>
+  $("#texto").className = "mud"; $("#texto").innerHTML = `<header><h1>Mudanças</h1></header>
   <h2>Artigos com alteração por norma de ${ano}</h2><p>Lista montada a partir das notas de redação que o próprio Planalto insere no texto. Uma alteração sem nota não aparece aqui, nem as leis publicadas em ${ano}.</p>
   <div class="chips">${anos.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === ano}">${a}</button>`).join("")}</div>
-  ${com.map(l => `<section ${cor(l.id)}><h3>${esc(l.nome)}</h3><div class="chips">${l.anos[ano].map(a => `<a href="#${l.id}-${a}">${nomeId(a)}</a>`).join("")}</div></section>`).join("") || `<p>Nenhum artigo com nota de ${ano}.</p>`}
-  <h2>Diferenças registradas por este site</h2>${HIST.entradas.length ? HIST.entradas.map(h => `<section ${CAT[h.lei] ? cor(h.lei) : ""}><h3>${dia(h.data)}, ${esc(CAT[h.lei]?.nome || h.lei)}</h3>${h.mudancas.map(m => `<details class="oficial"><summary>${m.id.startsWith("adct") ? "ADCT, " : ""}art. ${rotArt(m.n)}: ${T[m.tipo] || esc(m.tipo)}</summary><div class="dif"><div><b>Antes</b>\n${esc(so(m.antes, m.depois) || (m.antes ? "Nada foi retirado." : "O artigo não existia."))}</div><div><b>Depois</b>\n${esc(so(m.depois, m.antes) || (m.depois ? "Nada foi acrescentado." : "O artigo não consta mais."))}</div></div><p><a href="#${h.lei}-${m.id}">Abrir o artigo</a></p></details>`).join("")}</section>`).join("") : `<p>Nenhuma por enquanto. Quando a consulta diária encontrar um texto diferente, o antes e o depois de cada artigo ficam registrados aqui.</p>`}`;
+  ${com.map(l => `<section ${cor(l.id)}><h3><i class="marcador"></i>${esc(l.nome)}</h3><div class="chips">${l.anos[ano].map(a => `<a class="bt" href="#${l.id}-${a}">${nomeId(a)}</a>`).join("")}</div></section>`).join("") || `<p>Nenhum artigo com nota de ${ano}.</p>`}
+  <h2>Diferenças registradas por este site</h2>${HIST.entradas.length ? HIST.entradas.map(h => `<section ${CAT[h.lei] ? cor(h.lei) : ""}><h3><i class="marcador"></i>${dia(h.data)}, ${esc(CAT[h.lei]?.nome || h.lei)}</h3>${h.mudancas.map(m => `<details class="oficial"><summary>${m.id.startsWith("adct") ? "ADCT, " : ""}art. ${rotArt(m.n)}: ${T[m.tipo] || esc(m.tipo)}</summary><div class="dif"><div><b>Antes</b>\n${esc(so(m.antes, m.depois) || (m.antes ? "Nada foi retirado." : "O artigo não existia."))}</div><div><b>Depois</b>\n${esc(so(m.depois, m.antes) || (m.depois ? "Nada foi acrescentado." : "O artigo não consta mais."))}</div></div><p><a href="#${h.lei}-${m.id}">Abrir o artigo</a></p></details>`).join("")}</section>`).join("") : `<p>Nenhuma por enquanto. Quando a consulta diária encontrar um texto diferente, o antes e o depois de cada artigo ficam registrados aqui.</p>`}`;
   $("#avisos").innerHTML = ""; scrollTo(0, 0); situar();
 }
 $("#bt-mudancas").onclick = () => ir("mudancas");
@@ -441,22 +460,54 @@ function avisos() {
 /* ---------- ajustes de leitura e gaveta ---------- */
 const ajustes = sim => { $("#ajustes").hidden = !sim; $("#bt-ajustes").setAttribute("aria-expanded", sim) };
 $("#bt-ajustes").onclick = () => ajustes($("#ajustes").hidden);
-const gaveta = sim => { document.body.classList.toggle("gaveta", sim); $("#bt-sumario").setAttribute("aria-expanded", sim) };
-$("#bt-sumario").onclick = () => gaveta(!document.body.classList.contains("gaveta")); $("#sum-fechar-gaveta").onclick = () => gaveta(false);
-$("#texto").addEventListener("pointerdown", () => gaveta(false));
+const estreito = matchMedia("(max-width:1080px)");
+/* Mudar a largura, a letra ou o menu refaz as linhas; o dispositivo que estava no alto continua no alto. */
+function ancorar(faz) {
+  let el = null, t = 0;
+  if (scrollY > 120 && L[vista] && arts.length) {
+    const y = $("#barra").getBoundingClientRect().bottom + 8; let a = 0, b = arts.length - 1; while (a < b) { const m = (a + b) >> 1; arts[m].getBoundingClientRect().bottom < y ? a = m + 1 : b = m }
+    const alvo = $("#texto p.alvo"), ra = alvo?.getBoundingClientRect(), ps = [...arts[a].querySelectorAll("p"), ...(arts[a + 1]?.querySelectorAll("p") || [])].filter(x => x.offsetParent), em = x => x.getBoundingClientRect();
+    el = ra && ra.bottom > y && ra.top < innerHeight - 60 ? alvo : ps.find(x => em(x).top >= y - 12 && em(x).top < y + 260) || ps.find(x => em(x).bottom > y) || arts[a]; t = em(el).top;
+  }
+  if (!el) return faz();
+  const r = document.documentElement; r.style.overflowAnchor = "none"; faz(); let k = 0;
+  const vai = () => { const dif = el.getBoundingClientRect().top - t; if (Math.abs(dif) > .5) scrollBy(0, dif); if (++k < 8) requestAnimationFrame(vai); else { r.style.overflowAnchor = ""; situar() } }; vai();
+}
+const menuAberto = () => estreito.matches ? document.body.classList.contains("gaveta") : !document.body.classList.contains("sem-menu") && !document.body.classList.contains("no-inicio");
+const dizMenu = () => { const b = $("#bt-sumario"), a = menuAberto(); b.setAttribute("aria-expanded", a); b.querySelector(".tx").textContent = a ? "Recolher menu" : "Abrir menu"; b.setAttribute("aria-label", a ? "Recolher menu" : "Abrir menu") };
+const gaveta = sim => { document.body.classList.toggle("gaveta", sim && estreito.matches); dizMenu() };
+function alternarMenu(sim = !menuAberto()) {
+  if (estreito.matches) return gaveta(sim);
+  if (sim) document.body.classList.remove("no-inicio");
+  ancorar(() => document.body.classList.toggle("sem-menu", !sim)); guarda.por("menu", sim ? "1" : "0"); dizMenu();
+}
+$("#bt-sumario").onclick = () => alternarMenu(); $("#sum-fechar").onclick = () => { alternarMenu(false); $("#bt-sumario").focus() }; $("#veu").onclick = () => gaveta(false);
+if (guarda.ler("menu") === "0") document.body.classList.add("sem-menu");
+estreito.addEventListener("change", () => gaveta(false));
+const LARGURAS = ["estreita", "media", "inteira"];
+function largura(v, guardar) {
+  if (!LARGURAS.includes(v)) v = "media";
+  ancorar(() => document.body.dataset.largura = v); document.querySelectorAll("[data-larg]").forEach(b => b.setAttribute("aria-pressed", b.dataset.larg === v)); if (guardar) guarda.por("largura", v);
+}
+document.querySelectorAll("[data-larg]").forEach(b => b.onclick = () => largura(b.dataset.larg, true)); largura(guarda.ler("largura"));
+new ResizeObserver(() => document.documentElement.style.setProperty("--topo", $("#barra").offsetHeight + "px")).observe($("#barra"));
+// no celular, um toque no artigo mostra copiar, link e imprimir
+$("#texto").addEventListener("click", e => { if (!matchMedia("(hover:none)").matches || e.target.closest("a,button,summary") || String(getSelection())) return; const a = e.target.closest("article"), ja = a?.classList.contains("tocado"); document.querySelectorAll(".tocado").forEach(x => x.classList.remove("tocado")); if (a && !ja) a.classList.add("tocado") });
 let letra = +guarda.ler("letra") || 0;
 const porLetra = () => { letra ? document.documentElement.style.setProperty("--letra", letra + "px") : 0 };
-const muda = k => { letra = Math.min(28, Math.max(14, (letra || parseInt(getComputedStyle($("#texto")).fontSize)) + k)); guarda.por("letra", letra); porLetra() };
+const muda = k => { letra = Math.min(28, Math.max(14, (letra || parseInt(getComputedStyle($("#texto")).fontSize)) + k)); guarda.por("letra", letra); ancorar(porLetra) };
 $("#menor").onclick = () => muda(-1); $("#maior").onclick = () => muda(1); porLetra();
-const notas = sim => { document.body.classList.toggle("sem-notas", !sim); $("#op-notas").checked = sim; guarda.por("notas", sim ? "1" : "0") };
+const notas = sim => { ancorar(() => document.body.classList.toggle("sem-notas", !sim)); $("#op-notas").checked = sim; guarda.por("notas", sim ? "1" : "0") };
 $("#op-notas").onchange = e => notas(e.target.checked); notas(guarda.ler("notas") !== "0");
-const antigas = sim => { document.body.classList.toggle("antigas", sim); $("#op-antigas").checked = sim; const b = $("[data-antigas]"); if (b) b.textContent = sim ? "Ocultar" : "Mostrar" };
+const antigas = sim => { ancorar(() => document.body.classList.toggle("antigas", sim)); $("#op-antigas").checked = sim; const b = $("[data-antigas]"); if (b) b.textContent = sim ? "Ocultar riscados" : "Mostrar riscados" };
 $("#op-antigas").onchange = e => antigas(e.target.checked);
 const tema = t => { t ? document.documentElement.dataset.theme = t : delete document.documentElement.dataset.theme };
 $("#op-tema").onchange = e => { tema(e.target.value); guarda.por("tema", e.target.value) }; if (guarda.ler("tema")) { tema(guarda.ler("tema")); $("#op-tema").value = guarda.ler("tema") }
 
 /* ---------- início ---------- */
-vistaMenu(location.hash.length > 1 ? "sum" : "leis");
+if (location.hash.length < 2) document.body.classList.add("no-inicio");
+history.scrollRestoration = "manual";
+vistaMenu(location.hash.length > 1 ? "sum" : "leis"); dizMenu();
 Promise.allSettled([script("catalogo"), script("situacao"), script("historico")]).then(() => {
   if (!ORDEM.length) { $("#texto").innerHTML = "<p>Não foi possível carregar o catálogo de leis. Verifique a conexão e recarregue a página.</p>"; return }
   lerFixas(); montarAlias(); montarSeletor(); mostrarLista(); abas(); menuLeis(); rota();

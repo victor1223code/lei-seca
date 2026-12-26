@@ -50,8 +50,10 @@ def slug(s):
 
 def decodificar(bruto):
     if bruto[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        if len(bruto) % 2 and not bruto[-1:].strip(b" \0\r\n"):
-            bruto = bruto[:-1]       # meio caractere em branco no fim do arquivo (Lei 11.340)
+        # a Lei 11.340 termina com espaços de um byte só, que em UTF-16 virariam uma fileira de "†"
+        bruto = bruto.rstrip(b" ")
+        if len(bruto) % 2 and not bruto[-1:].strip(b"\0\r\n"):
+            bruto = bruto[:-1]
         return bruto.decode("utf-16")
     if bruto[:3] == b"\xef\xbb\xbf":
         return bruto.decode("utf-8-sig")

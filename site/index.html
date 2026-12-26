@@ -3,28 +3,58 @@
 <head>
 <meta charset="utf-8">
 <title>Lei Seca</title>
-<meta name="claude:search" content="Vade mecum digital com 117 normas federais brasileiras em texto compilado, extraído do Planalto: Constituição, códigos, estatutos e leis especiais, divididos por ramo do Direito em um menu lateral recolhível. Vai direto a um artigo, busca palavras e monta listas de artigos para imprimir ou salvar em PDF. Fundo branco, com abas coloridas na lateral.">
+<meta name="claude:search" content="Vade mecum digital com 117 normas federais brasileiras em texto compilado, extraído do Planalto: Constituição, códigos, estatutos e leis especiais, divididos por ramo do Direito em um menu lateral recolhível. Vai direto a um artigo, busca palavras e monta listas de artigos para imprimir ou salvar em PDF. Barra escura no alto com busca, leis fixadas em abas, menu lateral que se recolhe e três larguras de texto.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14191d">
 <meta name="description" content="Constituição, códigos, estatutos e leis especiais em um só lugar, por ramo do Direito, com o texto compilado do Planalto.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%238c1d40'/><text x='16' y='24' font-family='Georgia,serif' font-size='24' font-weight='700' fill='white' text-anchor='middle'>§</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23a31f34'/><text x='16' y='24' font-family='Georgia,serif' font-size='24' font-weight='700' fill='white' text-anchor='middle'>§</text></svg>">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <a class="pular" href="#texto">Pular para o texto</a>
 
-<nav id="abas" aria-label="Leis fixadas"></nav>
+<header id="barra">
+  <div class="topo-1">
+    <button id="bt-sumario" type="button" aria-controls="sumario" aria-expanded="true" title="Abrir ou recolher o menu (tecla M)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9.5 4.5v15"/></svg><span class="tx">Menu</span></button>
+    <a id="marca" href="#inicio"><span aria-hidden="true">§</span>Lei Seca</a>
+    <form id="ir" role="search" autocomplete="off">
+      <label class="oculto" for="campo">Ir ao artigo ou buscar palavras</label>
+      <input id="campo" type="search" placeholder="Artigo, lei ou palavra: cdc 6 VIII, boa-fé" enterkeyhint="go" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="resultados">
+      <kbd aria-hidden="true">/</kbd>
+      <div id="resultados" hidden></div>
+    </form>
+    <div class="larguras" id="larg-barra" role="group" aria-label="Largura do texto"><button type="button" data-larg="estreita" aria-pressed="false" title="Texto em coluna estreita" aria-label="Texto em coluna estreita"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4v16M20 4v16M9.5 7h5M9.5 11h5M9.5 15h5"/></svg></button><button type="button" data-larg="media" aria-pressed="false" title="Texto em largura média" aria-label="Texto em largura média"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4v16M20 4v16M7.5 7h9M7.5 11h9M7.5 15h9"/></svg></button><button type="button" data-larg="inteira" aria-pressed="false" title="Texto na largura da página" aria-label="Texto na largura da página"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7h18M3 11h18M3 15h18"/></svg></button></div>
+    <button id="bt-imprimir" type="button" aria-label="Imprimir ou salvar em PDF"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4.5V9h15v8H17M7 14h10v6H7z"/></svg><span class="tx">Imprimir</span><span id="qtd" hidden></span></button>
+    <button id="bt-mudancas" type="button" aria-label="Mudanças nas leis"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.5 5.8M4 19v-4.5h4.5M12 8v4.5l3 1.8"/></svg><span class="tx">Mudanças</span></button>
+    <button id="bt-ajustes" type="button" aria-label="Ajustes de leitura" aria-controls="ajustes" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 18 8 6l5 12M4.8 14h6.4M15 18l3-7.5L21 18M16 15.6h4"/></svg><span class="tx">Leitura</span></button>
+    <div id="ajustes" hidden>
+      <div class="linha coluna" id="larg-painel"><span>Largura do texto</span><div class="larguras" role="group" aria-label="Largura do texto"><button type="button" data-larg="estreita" aria-pressed="false" title="Texto em coluna estreita">Estreita</button><button type="button" data-larg="media" aria-pressed="false" title="Texto em largura média">Média</button><button type="button" data-larg="inteira" aria-pressed="false" title="Texto na largura da página">Página inteira</button></div></div>
+      <div class="linha"><span>Tamanho da letra</span>
+        <span class="par"><button type="button" id="menor" aria-label="Diminuir a letra">A−</button><button type="button" id="maior" aria-label="Aumentar a letra">A+</button></span></div>
+      <label class="linha"><span>Notas de redação<small>As de vigência, “Vide” e ADI aparecem sempre.</small></span><input type="checkbox" id="op-notas" checked></label>
+      <label class="linha"><span>Redações superadas<small>Dispositivos inteiramente riscados na página oficial.</small></span><input type="checkbox" id="op-antigas"></label>
+      <div class="linha"><label for="op-tema">Aparência</label>
+        <select id="op-tema"><option value="">Do sistema</option><option value="light">Clara</option><option value="dark">Escura</option></select></div>
+    </div>
+  </div>
+  <div class="topo-2">
+    <nav class="abas" aria-label="Leis fixadas"></nav>
+    <p id="onde" aria-live="off"></p>
+  </div>
+</header>
 
 <aside id="sumario" aria-label="Menu de leis e sumário">
   <div class="sum-topo">
-    <div class="vistas" role="tablist">
+    <div class="vistas" role="tablist" aria-label="Conteúdo do menu">
       <button id="v-leis" type="button" role="tab" aria-controls="menu-leis">Leis</button>
       <button id="v-sum" type="button" role="tab" aria-controls="menu-sum">Sumário</button>
     </div>
-    <button id="sum-fechar-gaveta" type="button" class="so-estreito">Fechar</button>
+    <button id="sum-fechar" type="button" aria-label="Recolher o menu" title="Recolher o menu (tecla M)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button>
   </div>
   <div id="menu-leis" role="tabpanel" aria-labelledby="v-leis">
     <label class="oculto" for="filtro">Filtrar leis pelo nome ou número</label>
     <input id="filtro" type="search" placeholder="Filtrar leis: nome ou número" autocomplete="off" spellcheck="false">
+    <nav class="abas na-gaveta" aria-label="Leis fixadas"></nav>
     <div id="ramos"></div>
   </div>
   <div id="menu-sum" role="tabpanel" aria-labelledby="v-sum" hidden>
@@ -32,35 +62,15 @@
     <div id="arvore"></div>
   </div>
 </aside>
+<div id="veu"></div>
 
 <div id="palco">
-  <header id="barra">
-    <button id="bt-sumario" type="button" class="so-estreito" aria-controls="sumario" aria-expanded="false">Menu</button>
-    <form id="ir" role="search" autocomplete="off">
-      <label class="oculto" for="campo">Ir ao artigo ou buscar palavras</label>
-      <input id="campo" type="search" placeholder="Artigo, lei ou palavra: cdc 6 VIII, 421, boa-fé" enterkeyhint="go" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="resultados">
-      <kbd aria-hidden="true">/</kbd>
-    </form>
-    <button id="bt-imprimir" type="button">Imprimir <span id="qtd" hidden></span></button>
-    <button id="bt-mudancas" type="button">Mudanças</button>
-    <button id="bt-ajustes" type="button" aria-controls="ajustes" aria-expanded="false">Leitura</button>
-    <div id="resultados" hidden></div>
-    <div id="ajustes" hidden>
-      <div class="linha"><span id="r-tam">Tamanho da letra</span>
-        <span class="par"><button type="button" id="menor" aria-label="Diminuir a letra">A−</button><button type="button" id="maior" aria-label="Aumentar a letra">A+</button></span></div>
-      <label class="linha"><span>Mostrar notas de redação<small>Notas de vigência, “Vide” e ADI aparecem sempre.</small></span><input type="checkbox" id="op-notas" checked></label>
-      <label class="linha"><span>Mostrar redações superadas<small>Dispositivos inteiramente riscados na página oficial. Palavras riscadas dentro de texto vigente aparecem sempre.</small></span><input type="checkbox" id="op-antigas"></label>
-      <div class="linha"><label for="op-tema">Aparência</label>
-        <select id="op-tema"><option value="">Do sistema</option><option value="light">Clara</option><option value="dark">Escura</option></select></div>
-    </div>
-    <p id="onde" aria-live="off"></p>
-  </header>
   <div id="avisos" role="status"></div>
-  <main id="texto" tabindex="-1"><p class="espera">Carregando o texto da lei…</p></main>
+  <main id="texto" tabindex="-1"><p class="espera">Carregando…</p></main>
 </div>
 
 <dialog id="painel" aria-labelledby="painel-t">
-  <form method="dialog"><h2 id="painel-t">Imprimir ou salvar em PDF</h2><button aria-label="Fechar">Fechar</button></form>
+  <form method="dialog"><h2 id="painel-t">Imprimir ou salvar em PDF</h2><button>Fechar</button></form>
   <form id="add">
     <label for="faixa">Artigos a incluir</label>
     <div class="junto"><select id="faixa-lei" aria-label="Lei"></select><input id="faixa" type="text" placeholder="5, 7-12, 121-A" autocomplete="off"><button>Incluir</button></div>

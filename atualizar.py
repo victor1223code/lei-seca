@@ -44,6 +44,11 @@ def data_da_pagina(url):
         return None
 
 
+# O firewall do Planalto acrescenta ao fim da página um script com código sorteado a cada acesso.
+# Não é texto da lei; sem retirá-lo, todas as páginas pareceriam novas todos os dias.
+SORTEADO = re.compile(rb'<script id="f5_cspm">.*?</script>', re.S)
+
+
 def baixar(url, tentativas=4):
     erro = None
     for k in range(tentativas):
@@ -54,6 +59,7 @@ def baixar(url, tentativas=4):
                 tam = resp.headers.get("Content-Length")
                 if tam and resp.headers.get("Content-Encoding") is None and int(tam) != len(corpo):
                     raise IOError(f"download incompleto ({len(corpo)} de {tam} bytes)")
+                corpo = SORTEADO.sub(b"", corpo)
                 mod = resp.headers.get("Last-Modified")
                 return corpo, (email.utils.parsedate_to_datetime(mod).isoformat() if mod else None)
         except Exception as e:                       # rede instável: tenta de novo, com espera crescente
