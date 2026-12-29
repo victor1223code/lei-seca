@@ -1,4 +1,4 @@
-LEI({"id":"lbi","sigla":"LBI","nome":"Estatuto da Pessoa com Deficiência","titulo":"Lei nº 13.146, de 6 de julho de 2015","citacao":"da Lei nº 13.146/2015","url":"https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm","modificado":"2026-04-23T23:32:50+00:00","caracteres":96596,"sha256":"26501004f0f5fcc5da204b99a9fd73e8c2feff75b6cacd1b1d09a53b5359bf4b","ausentes":[],"blocos":[
+LEI({"id":"lbi","sigla":"LBI","nome":"Estatuto da Pessoa com Deficiência","titulo":"Lei nº 13.146, de 6 de julho de 2015","citacao":"da Lei nº 13.146/2015","url":"https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm","modificado":"2026-12-29T11:17:11+00:00","caracteres":96856,"sha256":"5d8a7cf403c814d1aa69a3271aeb232cec9755dd952c5e6f85483aa318679b1b","ausentes":[],"blocos":[
 {"t":"pre","h":"Presidência da República","tb":[1,1,2,1,1]},
 {"t":"pre","h":"Secretaria-Geral","tb":[1,1,2,1,1]},
 {"t":"pre","h":"Subchefia para Assuntos Jurídicos","tb":[1,1,2,1,1]},
@@ -124,7 +124,8 @@ LEI({"id":"lbi","sigla":"LBI","nome":"Estatuto da Pessoa com Deficiência","titu
 {"t":"inc","h":"<b>VIII -</b> informação adequada e acessível à pessoa com deficiência e a seus familiares sobre sua condição de saúde;"},
 {"t":"inc","h":"<b>IX -</b> serviços projetados para prevenir a ocorrência e o desenvolvimento de deficiências e agravos adicionais;"},
 {"t":"inc","h":"<b>X -</b> promoção de estratégias de capacitação permanente das equipes que atuam no SUS, em todos os níveis de atenção, no atendimento à pessoa com deficiência, bem como orientação a seus atendentes pessoais;"},
-{"t":"inc","h":"<b>XI -</b> oferta de órteses, próteses, meios auxiliares de locomoção, medicamentos, insumos e fórmulas nutricionais, conforme as normas vigentes do Ministério da Saúde."},
+{"t":"inc","h":"<b><s>XI -</s></b><s> oferta de órteses, próteses, meios auxiliares de locomoção, medicamentos, insumos e fórmulas nutricionais, conforme as normas vigentes do Ministério da Saúde.</s>","r":1},
+{"t":"inc","h":"<b>XI –</b> oferta de órteses, próteses, meios auxiliares de locomoção, medicamentos, insumos, fórmulas nutricionais e cordão de fita com desenhos de girassóis para a identificação de pessoas com deficiências ocultas, conforme as normas vigentes do Ministério da Saúde. <a class=\"n\" href=\"https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15602.htm#art2\">(Redação dada pela Lei nº 15.602, de 2026)</a>"},
 {"t":"par","h":"<b>§ 5º </b>As diretrizes deste artigo aplicam-se também às instituições privadas que participem de forma complementar do SUS ou que recebam recursos públicos para sua manutenção."},
 {"t":"art","h":"<b>Art. 19.</b> Compete ao SUS desenvolver ações destinadas à prevenção de deficiências por causas evitáveis, inclusive por meio de:","id":"art-19","n":"19"},
 {"t":"inc","h":"<b>I -</b> acompanhamento da gravidez, do parto e do puerpério, com garantia de parto humanizado e seguro;"},
