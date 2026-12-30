@@ -1,4 +1,4 @@
-LEI({"id":"idoso","sigla":"Pessoa Idosa","nome":"Estatuto da Pessoa Idosa","titulo":"Lei nº 10.741, de 1º de outubro de 2003","citacao":"da Lei nº 10.741/2003","url":"https://www.planalto.gov.br/ccivil_03/leis/2003/l10.741compilado.htm","modificado":"2026-12-15T10:11:38+00:00","caracteres":53958,"sha256":"62d0a5c83ad611d2182c580c5c71eb95c5c3d53b5509a72d29313597565880b2","ausentes":[],"blocos":[
+LEI({"id":"idoso","sigla":"Pessoa Idosa","nome":"Estatuto da Pessoa Idosa","titulo":"Lei nº 10.741, de 1º de outubro de 2003","citacao":"da Lei nº 10.741/2003","url":"https://www.planalto.gov.br/ccivil_03/leis/2003/l10.741compilado.htm","modificado":"2026-12-30T12:19:40+00:00","caracteres":54546,"sha256":"13bc2d036e297946c6d2860a2be6e42f4660cd49ba448279d900f9ace9533188","ausentes":[],"blocos":[
 {"t":"pre","h":"Presidência da República","tb":[1,1,2,1,1]},
 {"t":"pre","h":"Casa Civil","tb":[1,1,2,1,1]},
 {"t":"pre","h":"Subchefia para Assuntos Jurídicos","tb":[1,1,2,1,1]},
@@ -176,6 +176,8 @@ LEI({"id":"idoso","sigla":"Pessoa Idosa","nome":"Estatuto da Pessoa Idosa","titu
 {"t":"cab","h":"CAPÍTULO I","nivel":5,"rot":"CAPÍTULO I","nome":"Disposições Gerais","id":"titulo-iv-capitulo-i"},
 {"t":"nome","h":"Disposições Gerais"},
 {"t":"art","h":"<b>Art. 46.</b> A política de atendimento à pessoa idosa far-se-á por meio do conjunto articulado de ações governamentais e não governamentais da União, dos Estados, do Distrito Federal e dos Municípios. <a class=\"n\" href=\"https://www.planalto.gov.br/ccivil_03/_Ato2019-2022/2022/Lei/L14423.htm#art2\">(Redação dada pela Lei nº 14.423, de 2022)</a>","id":"art-46","n":"46"},
+{"t":"art","h":"<b>Art. 46-A.</b> A investigação do desaparecimento de pessoa idosa será realizada imediatamente após notificação aos órgãos competentes, que deverão comunicar o fato aos portos, aeroportos, Polícia Rodoviária e companhias de transporte interestaduais e internacionais, fornecendo-lhes todos os dados necessários à identificação da pessoa idosa desaparecida. <a class=\"n\" href=\"https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15619.htm#art3\">(Incluído pela Lei nº 15.619, de 2026)</a>","id":"art-46-a","n":"46-A"},
+{"t":"par","h":"<b>Parágrafo único.</b> A notificação de que trata o <i>caput</i> deste artigo deverá ser repassada também às empresas de telefonia móvel, que enviarão alerta imediato e gratuito aos usuários da região do desaparecimento, nos termos da Lei nº 13.812, de 16 de março de 2019. <a class=\"n\" href=\"https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15619.htm#art3\">(Incluído pela Lei nº 15.619, de 2026)</a>"},
 {"t":"art","h":"<b>Art. 47.</b> São linhas de ação da política de atendimento:","id":"art-47","n":"47"},
 {"t":"inc","h":"<b>I –</b> políticas sociais básicas, previstas na Lei nº 8.842, de 4 de janeiro de 1994;"},
 {"t":"inc","h":"<b>II –</b> políticas e programas de assistência social, em caráter supletivo, para aqueles que necessitarem;"},
